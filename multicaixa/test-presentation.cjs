@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),D=require('./domain.js');
+const s=D.presentationSeed();
+assert.equal(s.sales.length,9);
+assert.equal(s.products.length,16);
+assert.equal(s.sales.reduce((sum,v)=>sum+v.total,0),52244);
+assert.equal(new Set(s.sales.map(v=>v.tid)).size,3);
+assert.ok(s.terminals.every(t=>t.open&&t.cart.length===0&&!t.displayReceipt));
+assert.ok(s.products.every(p=>p.stock>=0));
+assert.equal(D.seed().sales.length,0);
+console.log('7/7 verificações da base comercial');

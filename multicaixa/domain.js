@@ -58,5 +58,37 @@ const ops={add,cancel,settle,open,close,cashMove,moveStock,receive,saveProduct,v
  settings(s,{uid,record}){manager(s,uid);Object.assign(s.settings,record);log(s,'Configurações atualizadas',uid);},
  payCredit(s,{uid,saleId,tid}){manager(s,uid);const v=s.sales.find(x=>x.id===saleId),t=terminal(s,tid);requireThat(t.open&&v&&!v.voided&&!v.creditPaid&&v.payments.some(p=>p.method==='A Receber'),'Recebimento indisponível.');v.creditPaid=true;const amount=v.payments.filter(p=>p.method==='A Receber').reduce((a,p)=>a+p.value,0);s.cashMovements.unshift({at:now(),tid:t.id,session:t.session,kind:'Recebimento fiado',amount,note:v.id});log(s,'Conta recebida em dinheiro',uid,{terminal:t.id,value:amount,ref:v.id})}
 };
-return {seed,transaction,totals,available,expectedCash,money,qty,terminal,product,user};
+function presentationSeed(){
+ let s=seed();s.settings.name='Mercado Demonstrativo';
+ s.products.push(...[
+ ['8','Macarrão 500 g','789000000008',459,280,'un',45,'Mercearia'],['9','Farinha 1 kg','789000000009',649,410,'un',18,'Mercearia'],['10','Biscoito 200 g','789000000010',499,320,'un',30,'Mercearia'],
+ ['11','Margarina 500 g','789000000011',949,680,'un',14,'Frios e Laticínios'],['12','Detergente 500 ml','789000000012',249,135,'un',24,'Limpeza'],['13','Sabonete 90 g','789000000013',299,170,'un',10,'Higiene'],
+ ['14','Tomate','789000000014',649,420,'kg',12,'Hortifruti'],['15','Refrigerante 2 L','789000000015',999,680,'un',20,'Bebidas'],['16','Pão francês','789000000016',1399,890,'kg',9,'Padaria']
+ ].map(([id,name,barcode,price,cost,unit,stock,category])=>({id,name,barcode,price,cost,unit,stock,category,min:5,promo:0,brand:'',ncm:'',active:true})));
+ s.clients.push({id:'c2',name:'Cliente Teste 02',phone:'',code:'CQ-002',cpf:''},{id:'c3',name:'Cliente Teste 03',phone:'',code:'CQ-003',cpf:''});
+ s.suppliers.push({id:'f2',name:'Fornecedor Hortifruti (teste)',phone:''});
+ const apply=(action,args)=>{const r=transaction(s,action,args);s=r.state;return r.result};
+ apply('receive',{uid:'gerente',supplier:'f1',nf:'DEMO-001',items:[{pid:'2',qty:8,cost:470,lot:'DEMO-L01',expiry:'',supplier:'f1'},{pid:'6',qty:12,cost:420,lot:'DEMO-L02',expiry:'',supplier:'f1'}]});
+ const sample=[
+ ['1',[['1',2],['2',3],['3',2],['4',1]],'PIX'],
+ ['2',[['11',2],['6',4],['8',2],['10',3]],'Dinheiro'],
+ ['3',[['14',1.5],['5',2],['16',.8]],'Débito'],
+ ['1',[['7',3],['1',2],['9',2]],'Crédito'],
+ ['2',[['12',5],['13',3],['15',2]],'PIX'],
+ ['3',[['1',1],['2',2],['15',1],['11',1]],'Dinheiro'],
+ ['1',[['8',2],['10',2],['6',3],['4',2]],'Débito'],
+ ['2',[['5',1.25],['14',.75],['16',.6]],'PIX'],
+ ['3',[['7',2],['13',2],['12',3],['6',2]],'Crédito']
+ ];
+ for(const [idx,[tid,lines,method]] of sample.entries()){
+  for(const [pid,amount] of lines)apply('add',{tid,uid:'op'+tid,pid,amount});
+  const total=totals(terminal(s,tid)).total;
+  const sale=apply('settle',{tid,uid:'op'+tid,payments:[{method,value:total}],received:method==='Dinheiro'?Math.ceil(total/1000)*1000:0,nonce:'demo-venda-'+idx});
+  const at=new Date(Date.now()-(sample.length-idx)*6*60*1000).toISOString();
+  s.sales.find(v=>v.id===sale.id).at=at;terminal(s,tid).displayReceipt=null;
+ }
+ apply('cashMove',{tid:'1',uid:'gerente',kind:'Suprimento',amount:5000,note:'Reforço de troco (teste)'});
+ return s;
+}
+return {seed,presentationSeed,transaction,totals,available,expectedCash,money,qty,terminal,product,user};
 });
