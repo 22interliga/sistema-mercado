@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mercado — Sistema de Gestão</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1f6fd6">
@@ -415,6 +415,7 @@
   .rec-fields input{ font-size:14px; }
   .tag-novo{ margin-left:8px; padding:2px 8px; font-size:10px; font-weight:700; letter-spacing:.05em; border-radius:6px; background:rgba(31,111,214,.2); color:var(--gold-bright); }
 </style>
+<link rel="stylesheet" href="pdv-cmd001.css">
 </head>
 <body>
 
@@ -675,7 +676,9 @@
           </div>
         </div>
 
+        <div class="pdv-toolbar"><button type="button" id="pdvAbrirCliente">Monitor do cliente</button><label for="pdvEscala" class="pdv-label" style="margin:0">Tamanho</label><select id="pdvEscala"><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></div><p id="pdvClienteStatus" class="pdv-status" role="status"></p>
         <div class="caixa-scan">
+          <label class="pdv-label" for="comandaCodigoBarras">Código de barras ou produto (F2)</label>
           <input type="text" id="comandaCodigoBarras" autocomplete="off" placeholder="Escaneie o código de barras — ou digite nome/código e tecle Enter">
           <div id="pdvResultados" class="pdv-resultados" style="display:none;"></div>
         </div>
@@ -706,13 +709,15 @@
               <div class="caixa-linha-min"><span>Desconto (R$)</span><input type="number" step="0.01" id="comandaDesconto" value="0" class="caixa-desc-input"></div>
               <div class="caixa-total-box"><span>TOTAL</span><span class="mono" id="comandaTotal">R$ 0,00</span></div>
               <div class="field" style="margin-bottom:8px;">
-                <label>Forma de pagamento</label>
-                <select id="comandaPagamento">
+                <label for="comandaPagamento">Forma de pagamento</label>
+                <div id="pdvPagamentos" class="pdv-pay-grid" role="group" aria-label="Selecionar pagamento"><button type="button" data-pay="Dinheiro">Dinheiro</button><button type="button" data-pay="PIX">Pix</button><button type="button" data-pay="Débito">Débito</button><button type="button" data-pay="Crédito">Crédito</button><button type="button" data-pay="A Receber">A receber (fiado)</button></div>
+                <select id="comandaPagamento" aria-label="Forma de pagamento selecionada">
                   <option value="PIX">PIX</option><option value="Dinheiro">Dinheiro</option>
                   <option value="Crédito">Crédito</option><option value="Débito">Débito</option>
                   <option value="A Receber">A Receber (fiado)</option>
                 </select>
               </div>
+              <div id="pdvDinheiro" hidden><div class="field"><label for="pdvRecebido">Valor recebido (consulta de troco)</label><input id="pdvRecebido" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div><div class="pdv-troco"><span>Troco</span><strong id="pdvTroco">R$ 0,00</strong></div><p class="pdv-status" id="pdvFalta" role="status"></p></div>
               <div id="camposAReceber" style="display:none; margin-bottom:8px;">
                 <div class="field" style="margin:0;"><label>Data para quitar</label><input type="date" id="dataVencimentoRecebimento"></div>
               </div>
@@ -1786,6 +1791,7 @@
     const ex = comandaItens.find(i=>i.produtoId===p.id);
     if(ex){ ex.qtd = +(ex.qtd + qtd).toFixed(3); }
     else { comandaItens.push({ produtoId:p.id, nome:p.nome, preco:p.promo||p.preco, unidade:p.unidade, qtd, foto:p.foto||'' }); }
+    window.pdvUltimoProduto = p.nome;
     renderComandaItens(); salvarComandaParcial();
   }
   function pdvSelecionar(id){
@@ -1965,6 +1971,7 @@
     if(st){ st.textContent = comandaItens.length ? 'VENDA EM ANDAMENTO' : 'CAIXA LIVRE'; st.classList.toggle('ativo', comandaItens.length>0); }
     document.getElementById('comandaSubtotal').textContent = fmtMoeda(t.subtotal);
     document.getElementById('comandaTotal').textContent = fmtMoeda(t.total);
+    window.pdvAtualizarVisual?.();
   }
   document.getElementById('comandaDesconto').addEventListener('input', ()=>{ renderComandaItens(); salvarComandaParcial(); });
   document.getElementById('comandaPagamento').addEventListener('change', ()=>{
@@ -2042,6 +2049,7 @@
       document.getElementById('fidelidadeBanner').style.display = 'none';
       document.getElementById('comandaAberta').style.display = 'none';
       document.getElementById('comandaBusca').style.display = 'block';
+      window.pdvClienteFinalizada?.(t);
       refreshDashboard();
       imprimirComprovante({ codigo: codigoFinalizado, nome: nomeFinalizado, itens: itensFinalizados, ...t, pagamento });
       abrirPdvDireto();
@@ -3239,5 +3247,6 @@
     }
   });
 </script>
+<script src="pdv-cmd001.js"></script>
 </body>
 </html>

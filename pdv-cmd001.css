@@ -1,0 +1,49 @@
+
+/* CMD001: acessibilidade específica da frente de caixa; demais módulos intactos. */
+#screen-comanda{--pdv-scale:1;color:#102439}
+#screen-comanda .caixa-topbar{gap:12px}
+#screen-comanda .caixa-status{font-size:calc(16px * var(--pdv-scale));padding:12px 16px;letter-spacing:0}
+#screen-comanda .caixa-top-meta{font-size:calc(16px * var(--pdv-scale))}
+#screen-comanda .pdv-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
+#screen-comanda .pdv-toolbar button,#screen-comanda .pdv-toolbar select{min-height:56px;font:700 calc(18px * var(--pdv-scale))/1.15 Inter,Arial,sans-serif;padding:10px 16px;border:1px solid #687e94;border-radius:10px;background:#fff;color:#102439;cursor:pointer}
+#screen-comanda .pdv-toolbar select{max-width:100%}
+#screen-comanda .pdv-label{display:block;font-size:calc(18px * var(--pdv-scale));font-weight:700;margin-bottom:8px}
+#screen-comanda .caixa-scan input{font-size:calc(24px * var(--pdv-scale));min-height:64px;color:#102439;background:#fff}
+#screen-comanda .pdv-res-item{min-height:60px;font-size:calc(21px * var(--pdv-scale));color:#102439}
+#screen-comanda .pdv-res-item .prod-meta{font-size:calc(16px * var(--pdv-scale));color:#43576c}
+#screen-comanda .caixa-grid{grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);gap:18px}
+#screen-comanda .caixa-atual{flex-wrap:wrap;background:#fff;min-height:188px;padding:16px}
+#screen-comanda .caixa-atual-img{width:100px;height:100px}
+#screen-comanda .caixa-atual-nome{font-size:calc(30px * var(--pdv-scale));overflow-wrap:anywhere}
+#screen-comanda .caixa-atual-preco{color:#164d8f;font-size:calc(28px * var(--pdv-scale));font-weight:700}
+#screen-comanda .caixa-atual-linha .field{width:100% !important}
+#screen-comanda .field label{font-size:calc(18px * var(--pdv-scale));color:#34495e;font-weight:700}
+#screen-comanda .field input,#screen-comanda .field select,#screen-comanda .caixa-desc-input{min-height:56px;font-size:calc(20px * var(--pdv-scale));color:#102439}
+#screen-comanda .caixa-desc-input{width:140px;max-width:45%}
+#screen-comanda .btn-primary,#screen-comanda .btn-secondary{min-height:56px;font-size:calc(18px * var(--pdv-scale));white-space:normal}
+#screen-comanda .caixa-cupom{background:#fff;border:1px solid #b5c6d6}
+#screen-comanda .caixa-cupom-head{font-size:calc(19px * var(--pdv-scale));color:#164d8f;letter-spacing:0}
+#screen-comanda .caixa-cupom-lista{max-height:clamp(200px,34vh,440px);padding:4px 12px}
+#screen-comanda .cupom-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:12px 4px;border-color:#d8e1e9}
+#screen-comanda .cupom-row:last-child{background:#eef6ff}
+#screen-comanda .cupom-qtd{font-size:calc(22px * var(--pdv-scale));color:#164d8f}
+#screen-comanda .cupom-nome{font-size:calc(22px * var(--pdv-scale));font-weight:700;overflow-wrap:anywhere}
+#screen-comanda .cupom-unit{font-size:calc(16px * var(--pdv-scale));color:#43576c}
+#screen-comanda .cupom-total{font-size:calc(22px * var(--pdv-scale));font-weight:700;min-width:0}
+#screen-comanda .cupom-acoes{grid-column:2/-1;justify-content:flex-end;flex-wrap:wrap}
+#screen-comanda .cupom-acoes button{width:52px;height:52px;font-size:calc(24px * var(--pdv-scale));border-color:#71849a}
+#screen-comanda .caixa-linha-min{font-size:calc(18px * var(--pdv-scale));color:#34495e;gap:10px}
+#screen-comanda .caixa-total-box{flex-wrap:wrap;background:#0c3154;border:none;color:white;padding:16px;gap:12px}
+#screen-comanda .caixa-total-box span:first-child{font-size:calc(18px * var(--pdv-scale))}
+#screen-comanda .caixa-total-box span:last-child{font-size:calc(clamp(44px,5vw,60px) * var(--pdv-scale));color:#fff;overflow-wrap:anywhere}
+#screen-comanda .caixa-finalizar{background:#08743a;min-height:72px;font-size:calc(24px * var(--pdv-scale));color:#fff}
+#screen-comanda .pdv-pay-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+#screen-comanda .pdv-pay-grid button{min-height:58px;border:2px solid #a6b9ca;border-radius:10px;background:#fff;color:#102439;font:700 calc(19px * var(--pdv-scale))/1.2 Inter,Arial,sans-serif;padding:8px;cursor:pointer}
+#screen-comanda .pdv-pay-grid button[aria-pressed=true]{background:#164d8f;color:#fff;border-color:#164d8f}
+#screen-comanda .pdv-pay-grid button:focus-visible,#screen-comanda button:focus-visible,#screen-comanda input:focus-visible,#screen-comanda select:focus-visible{outline:3px solid #e38d00;outline-offset:3px}
+#screen-comanda .pdv-pay-grid button:last-child{grid-column:1/-1}
+#screen-comanda .pdv-troco{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:calc(20px * var(--pdv-scale));font-weight:700;margin:8px 0}
+#screen-comanda .pdv-troco strong{font-size:calc(28px * var(--pdv-scale));color:#08743a}
+#screen-comanda .pdv-status{font-size:calc(16px * var(--pdv-scale));color:#34495e;min-height:1.3em}
+@media(max-width:960px){#screen-comanda .caixa-grid{grid-template-columns:minmax(0,1fr)}#screen-comanda .caixa-atual{min-height:auto}#screen-comanda .caixa-atual-img{width:80px;height:80px}}
+@media(max-width:500px){#screen-comanda .cupom-row{grid-template-columns:auto minmax(0,1fr)}#screen-comanda .cupom-total{grid-column:2;text-align:left}#screen-comanda .caixa-atual-img{display:none}#screen-comanda .pdv-toolbar button{flex:1}#screen-comanda .caixa-total-box{display:block}#screen-comanda .caixa-total-box span{display:block;margin-top:6px}#screen-comanda .pdv-pay-grid{grid-template-columns:1fr}}
