@@ -1,0 +1,21 @@
+INTERLIGA PDV MERCADO - CMD005 - ESTACAO DEDICADA
+Somente para demonstracao. Execute depois de revisar o script.
+
+Abra o PowerShell na pasta do arquivo. Primeiro simule a configuracao:
+.\Configurar-PDV-Estacao.ps1 -Terminal 1 -MonitorCliente -WhatIf
+
+Configurar Caixa 01, monitor opcional e abrir agora:
+.\Configurar-PDV-Estacao.ps1 -Terminal 1 -MonitorCliente -AbrirAgora
+
+Use -Terminal 2 ou -Terminal 3 no computador escolhido.
+Para retirar apenas os atalhos Interliga:
+.\Configurar-PDV-Estacao.ps1 -Remover
+
+O aplicativo abre depois que o usuario entra no Windows, nao antes do login.
+O Edge abre em modo aplicativo, sem barra de enderecos, mas nao e quiosque
+restritivo do Windows. Para quiosque real usar conta dedicada e politicas
+aprovadas em ambiente fisico. Nao desative protecoes do Windows.
+A previa e privada: autentique a conta ChatGPT autorizada no Edge quando solicitado.
+A mesma sessao/perfil do navegador e usada pelo monitor; mova-o manualmente ao
+segundo monitor. Nao existe sincronizacao entre PCs nesta demonstracao.
+As senhas de teste estao na tela. Nao use credenciais reais.

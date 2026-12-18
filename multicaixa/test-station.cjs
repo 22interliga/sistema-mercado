@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),D=require('./domain');let s=D.seed(),count=0;
+const go=(action,args)=>{const r=D.transaction(s,action,args);s=r.state;return r.result};
+const test=(name,fn)=>{fn();console.log(++count,name)};
+const deny=(action,args,pattern)=>{const snapshot=JSON.stringify(s);assert.throws(()=>go(action,args),pattern);assert.equal(JSON.stringify(s),snapshot)};
+test('senha incorreta rejeitada',()=>deny('stationLogin',{tid:'1',uid:'op1',password:'000000'},/Senha/));
+test('operador de outro terminal rejeitado',()=>deny('stationLogin',{tid:'1',uid:'op2',password:'100002'},/não autorizado/));
+test('três operadores identificados e registrados',()=>{for(let i=1;i<=3;i++){const r=go('stationLogin',{tid:String(i),uid:'op'+i,password:'10000'+i});assert.equal(r.uid,'op'+i)}assert.equal(s.audit.filter(a=>a.action==='Acesso estação dedicada').length,3);assert(!JSON.stringify(s.audit).includes('100001'))});
+test('gerente autenticado no terminal',()=>assert.equal(go('stationLogin',{tid:'2',uid:'gerente',password:'900000'}).role,'manager'));
+test('somente ações de caixa permitidas na estação',()=>{assert(D.stationAllowed(s,'1','op1','add'));assert.throws(()=>D.stationAllowed(s,'1','gerente','pricing'),/não disponível/);assert.throws(()=>D.stationAllowed(s,'1','op2','add'),/não autorizado/)});
+test('operador encerra próprio turno',()=>{go('stationClose',{tid:'1',uid:'op1',counted:10000});assert.equal(D.terminal(s,'1').open,false)});
+test('operador abre seu turno e mantém fundo',()=>{go('stationOpen',{tid:'1',uid:'op1',opening:15000});assert.equal(D.terminal(s,'1').opening,15000)});
+test('operador não abre ou fecha terminal alheio',()=>{deny('stationClose',{tid:'2',uid:'op1',counted:10000},/não autorizado/);deny('stationOpen',{tid:'2',uid:'op1',opening:10000},/não autorizado/)});
+test('não encerra caixa com venda pendente',()=>{go('add',{tid:'1',uid:'op1',pid:'1',amount:1});deny('stationClose',{tid:'1',uid:'op1',counted:15000},/carrinho/)});
+test('cancelamento no terminal apenas gerente',()=>{deny('cancel',{tid:'1',uid:'op1',pid:'1'},/gerente/);go('cancel',{tid:'1',uid:'gerente',pid:'1'});assert.equal(D.terminal(s,'1').cart.length,0)});
+test('saída auditada e caixa permanece aberto',()=>{go('stationLogout',{tid:'1',uid:'op1'});assert(D.terminal(s,'1').open);assert.equal(s.audit[0].action,'Bloqueio/saída da estação')});
