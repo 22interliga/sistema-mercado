@@ -127,5 +127,9 @@ function presentationSeed(){
 
  return s;
 }
-return {seed,presentationSeed,upgrade,stationAllowed,finance,salePrice,margin,suggested,today,activeLots,expired,transaction,totals,available,expectedCash,money,qty,terminal,product,user};
+function exactProduct(s,q){q=String(q).trim().toLowerCase();if(!q)return;const active=s.products.filter(p=>p.active),code=active.find(p=>String(p.barcode).toLowerCase()===q)||active.find(p=>String(p.id).toLowerCase()===q);if(code)return code;const names=active.filter(p=>p.name.toLowerCase()===q);return names.length===1?names[0]:undefined}
+function searchProducts(s,q){q=String(q).trim().toLowerCase();if(!q)return [];return s.products.filter(p=>p.active&&(p.name.toLowerCase().includes(q)||String(p.barcode).includes(q)||String(p.id)===q))}
+function parseScaleFrame(line){const m=String(line).trim().match(/^ST,NT,\s*\+?(\d{1,3}(?:[.,]\d{1,3})?)\s*kg$/i);if(!m)return null;const n=Number(m[1].replace(',','.'));return Number.isFinite(n)&&n>0&&n<=999?n:null}
+function freshWeight(sample,after,now){return !!sample&&Number.isFinite(sample.kg)&&sample.kg>0&&sample.kg<=999&&sample.at>=after&&sample.at<=now&&now-sample.at<=2000}
+return {seed,presentationSeed,upgrade,exactProduct,searchProducts,parseScaleFrame,freshWeight,stationAllowed,finance,salePrice,margin,suggested,today,activeLots,expired,transaction,totals,available,expectedCash,money,qty,terminal,product,user};
 });

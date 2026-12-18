@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),D=require('./domain');let s=D.seed(),count=0;
+const test=(title,fn)=>{fn();console.log(++count,title)};
+test('consulta vazia não lista catálogo',()=>assert.deepEqual(D.searchProducts(s,''),[]));
+test('leitura de código encontra produto exato',()=>assert.equal(D.exactProduct(s,'789000000001').id,'1'));
+test('referência curta encontra produto pesável',()=>assert.equal(D.exactProduct(s,'5').unit,'kg'));
+test('busca por nome sob demanda',()=>assert.equal(D.searchProducts(s,'feij')[0].id,'2'));
+test('código desconhecido não lança',()=>assert.equal(D.exactProduct(s,'99999999'),undefined));
+test('produto inativo não encontrado',()=>{s.products[0].active=false;assert.equal(D.exactProduct(s,'789000000001'),undefined);s.products[0].active=true});
+test('quadro líquido estável reconhecido',()=>{assert.equal(D.parseScaleFrame('ST,NT,+000.750 kg'),.75);assert.equal(D.parseScaleFrame('ST,NT,1,250 kg'),1.25)});
+test('peso bruto, instável, erro, negativo, zero e unidade incorreta rejeitados',()=>{for(const x of ['ST,GS,1.250 kg','US,NT,1.250 kg','OL','ST,NT,-1.250 kg','ST,NT,0 kg','ST,NT,500 g','12345','ST,NT,1.2345 kg'])assert.equal(D.parseScaleFrame(x),null,x)});
+test('peso precisa ser novo e ter até 2 segundos',()=>{assert(D.freshWeight({kg:1.2,at:5000},4999,6000));assert(!D.freshWeight({kg:1.2,at:5000},5001,6000));assert(!D.freshWeight({kg:1.2,at:5000},4999,7001));assert(!D.freshWeight({kg:0,at:5000},4999,6000))});
+test('venda de pesável respeita preço por kg',()=>{const r=D.transaction(s,'add',{tid:'1',uid:'op1',pid:'5',amount:.75});assert.equal(D.totals(D.terminal(r.state,'1')).total,412)});
