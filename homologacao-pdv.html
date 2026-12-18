@@ -447,7 +447,14 @@
 @media(max-width:960px){#screen-comanda .caixa-grid{grid-template-columns:minmax(0,1fr)}#screen-comanda .caixa-atual{min-height:auto}#screen-comanda .caixa-atual-img{width:80px;height:80px}}
 @media(max-width:500px){#screen-comanda .cupom-row{grid-template-columns:auto minmax(0,1fr)}#screen-comanda .cupom-total{grid-column:2;text-align:left}#screen-comanda .caixa-atual-img{display:none}#screen-comanda .pdv-toolbar button{flex:1}#screen-comanda .caixa-total-box{display:block}#screen-comanda .caixa-total-box span{display:block;margin-top:6px}#screen-comanda .pdv-pay-grid{grid-template-columns:1fr}}
 
-body{padding:20px;max-width:1500px;margin:auto;font-family:Arial,sans-serif}.demo-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}.demo-top h1{font-size:32px;color:#113e6b}.demo-alert{background:#fff4d3;border:1px solid #ad6e00;padding:12px;font-weight:700;color:#604100;border-radius:10px}.demo-cat{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.demo-cat button{min-height:56px;padding:12px 16px;font-size:18px}.demo-msg{font-size:18px;font-weight:700;margin:12px 0;color:#164d8f}#screen-comanda .caixa-top-meta{display:none}</style></head><body><header class="demo-top"><h1>Interliga PDV Mercado</h1><strong>CMD001 · Homologação</strong></header><div class="demo-alert">Dados fictícios. Sem Firebase, pagamentos reais ou emissão fiscal.</div><div class="demo-cat" id="demoCatalogo" aria-label="Produtos de teste"></div><p class="demo-msg" id="demoStatus" role="status">Selecione um produto ou digite um código de 1 a 5.</p><div id="screen-comanda"><div id="comandaAberta">
+body{padding:20px;max-width:1500px;margin:auto;font-family:Arial,sans-serif}.demo-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}.demo-top h1{font-size:32px;color:#113e6b}.demo-alert{background:#fff4d3;border:1px solid #ad6e00;padding:12px;font-weight:700;color:#604100;border-radius:10px}.demo-cat{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.demo-cat button{min-height:56px;padding:12px 16px;font-size:18px}.demo-msg{font-size:18px;font-weight:700;margin:12px 0;color:#164d8f}#screen-comanda .caixa-top-meta{display:none}
+#screen-comanda .cupom-acoes button.pdv-cancelar-item{width:auto;min-width:110px;padding:0 14px;background:#fff1ef;color:#a1251a;border-color:#c64336;font-size:calc(17px * var(--pdv-scale));font-weight:700}
+#screen-comanda .cupom-acoes button:disabled{opacity:.55;cursor:not-allowed}
+.demo-perfil{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;font-size:18px;color:#102439}
+.demo-perfil label{font-weight:700}.demo-perfil select{min-height:48px;font-size:18px;border:1px solid #71849a;border-radius:8px;padding:8px;color:#102439;background:white}
+.demo-auditoria{margin:16px 0;border:1px solid #b5c6d6;border-radius:10px;padding:12px 16px;background:white;color:#102439;font-size:17px}
+.demo-auditoria summary{font-weight:700;cursor:pointer;padding:8px 0}.demo-auditoria li{padding:6px 0;margin-left:20px}
+</style></head><body><header class="demo-top"><h1>Interliga PDV Mercado</h1><strong>CMD001-B · Homologação</strong></header><div class="demo-alert">Dados fictícios. Sem Firebase, pagamentos reais ou emissão fiscal.</div><div class="demo-perfil"><label for="demoPerfil">Perfil de teste:</label><select id="demoPerfil"><option value="gerente" selected>Gerente / responsável</option><option value="operador">Operador de caixa</option></select></div><div class="demo-cat" id="demoCatalogo" aria-label="Produtos de teste"></div><p class="demo-msg" id="demoStatus" role="status">Selecione um produto ou digite um código de 1 a 5.</p><div id="screen-comanda"><div id="comandaAberta">
         <div class="caixa-topbar">
           <div class="caixa-status" id="caixaStatus">CAIXA LIVRE</div>
           <div class="caixa-top-meta">Venda <span class="mono" id="comandaCodigo">—</span> <span id="comandaNomeCliente"></span> · aberta às <span id="comandaHorario">—</span></div>
@@ -511,9 +518,9 @@ body{padding:20px;max-width:1500px;margin:auto;font-family:Arial,sans-serif}.dem
         <input type="hidden" id="comandaObs">
         <div id="fidelidadeBanner" style="display:none;"><span id="fidelidadeTexto"></span><button id="btnAplicarFidelidade" style="display:none;"></button></div>
       </div>
-    </div><script>
+    </div><details class="demo-auditoria"><summary>Histórico de cancelamentos (<span id="demoCancelCount">0</span>)</summary><ul id="demoCancelList"></ul></details><script>
 const $demo=id=>document.getElementById(id);
-let comandaAtualId='DEMO',comandaItens=[],pendente=null;
+let comandaAtualId='DEMO',comandaItens=[],pendente=null,perfil='gerente',cancelamentos=[];
 const catalogo=[
 {id:'1',nome:'Arroz 5 kg',codigoBarras:'789000000001',preco:24.90,unidade:'un'},
 {id:'2',nome:'Feijão 1 kg',codigoBarras:'789000000002',preco:7.99,unidade:'un'},
@@ -522,6 +529,21 @@ const catalogo=[
 {id:'5',nome:'Banana',codigoBarras:'789000000005',preco:5.49,unidade:'kg'}];
 const fmtMoeda=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function calcularTotais(){const subtotal=Math.round(comandaItens.reduce((s,i)=>s+Math.round(i.preco*i.qtd*100),0))/100;const desconto=Math.max(0,Math.min(subtotal,Math.round(Number($demo('comandaDesconto').value||0)*100)/100));return {subtotal,desconto,total:Math.round((subtotal-desconto)*100)/100}}
+function cancelarDemo(idx, delta){
+ const item=comandaItens[idx];if(!item)return false;
+ if(perfil!=='gerente'){ $demo('demoStatus').textContent='Apenas o gerente ou responsável pode cancelar.';return false; }
+ const qtd=delta===0?item.qtd:Math.min(item.qtd,Math.abs(delta));
+ const registro={nome:item.nome,qtd,valor:Math.round(item.preco*qtd*100)/100,responsavel:'Gerente / responsável (teste)',tipo:delta===0?'Cancelamento':'Redução',data:new Date().toLocaleTimeString('pt-BR')};
+ cancelamentos.push(registro);
+ item.qtd=+(item.qtd-qtd).toFixed(3);
+ if(item.qtd<=0)comandaItens.splice(idx,1);
+ const li=document.createElement('li');
+ li.textContent=registro.data+' · '+registro.tipo+' · '+registro.nome+' · '+registro.qtd+' un. · '+fmtMoeda(registro.valor)+' · '+registro.responsavel;
+ $demo('demoCancelList').append(li);$demo('demoCancelCount').textContent=String(cancelamentos.length);
+ $demo('demoStatus').textContent='Item cancelado: '+registro.nome+' — '+fmtMoeda(registro.valor)+'.';
+ renderDemo();return true;
+}
+$demo('demoPerfil').addEventListener('change',e=>{perfil=e.target.value;renderDemo();});
 function renderDemo(){
  const box=$demo('comandaItensLista');box.replaceChildren();
  if(!comandaItens.length){box.textContent='Passe o primeiro produto no leitor.';}
@@ -530,7 +552,7 @@ function renderDemo(){
   const mk=(tag,cls,txt)=>{const x=document.createElement(tag);x.className=cls;x.textContent=txt;return x;};
   const desc=mk('div','cupom-desc','');desc.append(mk('div','cupom-nome',i.nome),mk('div','cupom-unit',fmtMoeda(i.preco)+' / '+i.unidade));
   const ctrl=mk('div','cupom-acoes','');
-  for(const [label,delta] of [['−',-1],['+',1],['✕',0]]){const b=mk('button',delta===0?'danger':'',label);b.setAttribute('aria-label',delta===0?'Excluir item':delta===1?'Aumentar quantidade':'Diminuir quantidade');b.onclick=()=>{if(delta===0||i.qtd+delta<=0)comandaItens.splice(idx,1);else i.qtd=+(i.qtd+delta).toFixed(3);renderDemo();};ctrl.append(b)}
+  for(const [label,delta] of [['−',-1],['+',1],['Cancelar',0]]){const b=mk('button',delta===0?'danger pdv-cancelar-item':'',label);b.setAttribute('aria-label',delta===0?'Cancelar item':delta===1?'Aumentar quantidade':'Diminuir quantidade');b.disabled=delta<=0&&perfil!=='gerente';b.title=b.disabled?'Exclusivo do gerente ou responsável':label;b.onclick=()=>{if(delta<=0){cancelarDemo(idx,delta);return;}i.qtd=+(i.qtd+delta).toFixed(3);renderDemo();};ctrl.append(b)}
   row.append(mk('div','cupom-qtd',i.qtd+'×'),desc,mk('div','cupom-total',fmtMoeda(i.qtd*i.preco)),ctrl);box.append(row);
  }
  const t=calcularTotais();$demo('comandaSubtotal').textContent=fmtMoeda(t.subtotal);$demo('comandaTotal').textContent=fmtMoeda(t.total);$demo('caixaItensCount').textContent=comandaItens.length+' produtos';$demo('caixaStatus').textContent=comandaItens.length?'VENDA EM ANDAMENTO':'CAIXA LIVRE';window.pdvAtualizarVisual?.();

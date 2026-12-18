@@ -1900,35 +1900,43 @@
     }
   });
 
-  function pedirLiberacaoCancelamento(){
-    const senha = prompt('Senha de liberação para cancelar/remover item (produto errado ou devolução):');
-    if(senha === null) return false;
-    if(senha !== (CONFIG.senhaLiberacao || DEMO_PASS)){ alert('Senha incorreta. Cancelamento não liberado.'); return false; }
-    return true;
+  // CMD001-B: o responsável autenticado cancela diretamente, sem PIN adicional.
+  // Barreira visual legada; autorização definitiva deve ser validada no servidor isolado.
+  function podeCancelarItem(){
+    return ['Administrador','Gerente','Responsável'].includes(currentUserRole);
   }
-  function registrarCancelamento(item, qtd){
-    try{
-      db.collection(PREFIX + 'cancelamentos').add({
-        produtoId: item.produtoId, nome: item.nome, qtd,
-        operador: (window.usuarioAtual || window.currentUser || null),
-        comandaId: comandaAtualId || null,
-        criadoEm: firebase.firestore.FieldValue.serverTimestamp()
-      });
-    }catch(e){ console.error('audit cancelamento:', e); }
+  function registrarCancelamento(item, qtd, tipo){
+    const registro = {
+      tipo, produtoId: item.produtoId, nome: item.nome, qtd,
+      valorCancelado: Math.round(item.preco * qtd * 100)/100,
+      operador: currentUserDisplay || '—',
+      responsavel: currentUserDisplay || '—',
+      perfil: currentUserRole,
+      comandaId: comandaAtualId || null,
+      criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    db.collection(PREFIX + 'cancelamentos').add(registro).catch(e=>{
+      console.error('audit cancelamento:',e);
+      mostrarBalancaStatus('Atenção: falha no registro do cancelamento. Informe ao responsável.', 'var(--ember-bright)');
+    });
   }
   function alterarQtdItem(idx, delta){
+    const item = comandaItens[idx];
+    if(!item || !Number.isFinite(delta) || delta === 0) return;
     if(delta < 0){
-      if(!pedirLiberacaoCancelamento()) return;
-      registrarCancelamento(comandaItens[idx], Math.min(Math.abs(delta), comandaItens[idx].qtd));
+      if(!podeCancelarItem()){ mostrarBalancaStatus('Cancelamento exclusivo do gerente ou responsável.', 'var(--ember-bright)');return; }
+      registrarCancelamento(item, Math.min(Math.abs(delta), item.qtd), 'reducao_item');
     }
-    comandaItens[idx].qtd = Math.max(0, +(comandaItens[idx].qtd + delta).toFixed(3));
-    if(comandaItens[idx].qtd === 0) comandaItens.splice(idx,1);
+    item.qtd = Math.max(0, +(item.qtd + delta).toFixed(3));
+    if(item.qtd === 0) comandaItens.splice(idx,1);
     renderComandaItens();
     salvarComandaParcial();
   }
   function removerItem(idx){
-    if(!pedirLiberacaoCancelamento()) return;
-    registrarCancelamento(comandaItens[idx], comandaItens[idx].qtd);
+    const item = comandaItens[idx];
+    if(!item) return;
+    if(!podeCancelarItem()){ mostrarBalancaStatus('Cancelamento exclusivo do gerente ou responsável.', 'var(--ember-bright)');return; }
+    registrarCancelamento(item, item.qtd, 'cancelamento_item');
     comandaItens.splice(idx,1);
     renderComandaItens();
     salvarComandaParcial();
@@ -1957,9 +1965,9 @@
           </div>
           <div class="cupom-total mono">${fmtMoeda(i.preco*i.qtd)}</div>
           <div class="cupom-acoes">
-            <button onclick="alterarQtdItem(${idx}, -1)" title="Diminuir">−</button>
+            <button onclick="alterarQtdItem(${idx}, -1)" title="Diminuir — gerente/responsável" aria-label="Diminuir quantidade" ${podeCancelarItem() ? '' : 'disabled'}>−</button>
             <button onclick="alterarQtdItem(${idx}, 1)" title="Aumentar">+</button>
-            <button class="danger" onclick="removerItem(${idx})" title="Remover (senha)">✕</button>
+            <button class="danger pdv-cancelar-item" onclick="removerItem(${idx})" title="Cancelar item — gerente/responsável" ${podeCancelarItem() ? '' : 'disabled'}>Cancelar</button>
           </div>
         </div>
       `).join('');

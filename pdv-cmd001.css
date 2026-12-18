@@ -47,3 +47,10 @@
 #screen-comanda .pdv-status{font-size:calc(16px * var(--pdv-scale));color:#34495e;min-height:1.3em}
 @media(max-width:960px){#screen-comanda .caixa-grid{grid-template-columns:minmax(0,1fr)}#screen-comanda .caixa-atual{min-height:auto}#screen-comanda .caixa-atual-img{width:80px;height:80px}}
 @media(max-width:500px){#screen-comanda .cupom-row{grid-template-columns:auto minmax(0,1fr)}#screen-comanda .cupom-total{grid-column:2;text-align:left}#screen-comanda .caixa-atual-img{display:none}#screen-comanda .pdv-toolbar button{flex:1}#screen-comanda .caixa-total-box{display:block}#screen-comanda .caixa-total-box span{display:block;margin-top:6px}#screen-comanda .pdv-pay-grid{grid-template-columns:1fr}}
+
+#screen-comanda .cupom-acoes button.pdv-cancelar-item{width:auto;min-width:110px;padding:0 14px;background:#fff1ef;color:#a1251a;border-color:#c64336;font-size:calc(17px * var(--pdv-scale));font-weight:700}
+#screen-comanda .cupom-acoes button:disabled{opacity:.55;cursor:not-allowed}
+.demo-perfil{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;font-size:18px;color:#102439}
+.demo-perfil label{font-weight:700}.demo-perfil select{min-height:48px;font-size:18px;border:1px solid #71849a;border-radius:8px;padding:8px;color:#102439;background:white}
+.demo-auditoria{margin:16px 0;border:1px solid #b5c6d6;border-radius:10px;padding:12px 16px;background:white;color:#102439;font-size:17px}
+.demo-auditoria summary{font-weight:700;cursor:pointer;padding:8px 0}.demo-auditoria li{padding:6px 0;margin-left:20px}

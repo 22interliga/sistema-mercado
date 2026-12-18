@@ -30,3 +30,13 @@ get('btnFinalizarVenda').click();total('R$ 0,00');assert.match(win.popup.documen
 run('selecionar(catalogo[4])');get('comandaQtdInput').value='0.5';get('btnConfirmarPeso').click();total('R$ 2,75');console.log('10 peso');
 get('pdvEscala').value='1.5';get('pdvEscala').dispatchEvent({type:'change'});assert.equal(get('screen-comanda').style['--pdv-scale'],'1.5');console.log('11 controle de escala');
 win.popup.close();tick();assert.match(get('pdvClienteStatus').textContent,/fechado/);console.log('12 encerramento do display');
+run('selecionar(catalogo[0])');total('R$ 27,65');
+get('demoPerfil').value='operador';get('demoPerfil').dispatchEvent({type:'change'});
+assert.equal(get('comandaItensLista').children[1].children[3].children[2].disabled,true);assert.equal(run('cancelarDemo(1,0)'),false);total('R$ 27,65');
+assert.equal(run('cancelamentos.length'),0);console.log('13 operador não cancela');
+get('demoPerfil').value='gerente';get('demoPerfil').dispatchEvent({type:'change'});assert.equal(get('comandaItensLista').children[1].children[3].children[2].disabled,false);
+get('pdvAbrirCliente').click();
+get('comandaItensLista').children[1].children[3].children[2].click();total('R$ 2,75');
+assert.equal(norm(win.popup.document.getElementById('total').textContent),'R$2,75');
+assert.equal(run('cancelamentos.length'),1);assert.equal(get('demoCancelCount').textContent,'1');console.log('14 gerente cancela imediatamente e monitor sincroniza');
+get('comandaItensLista').children[0].children[3].children[0].click();total('R$ 0,00');assert.equal(run('cancelamentos.length'),2);assert.equal(run('cancelamentos[1].qtd'),0.5);assert.equal(run('cancelamentos[1].valor'),2.75);console.log('15 redução registra quantidade e valor');
